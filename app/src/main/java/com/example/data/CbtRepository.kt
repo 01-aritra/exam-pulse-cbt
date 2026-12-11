@@ -214,6 +214,9 @@ class CbtRepository(
         val url = prefs.localServerUrl
         return try {
             val snapshot = serverClient.getApi(url).pullSnapshot()
+            if (snapshot.exams.isEmpty() && snapshot.questions.isEmpty() && snapshot.students.isEmpty()) {
+                return Result.success("Remote server is empty — tap Push -> Server to upload local exams")
+            }
             applySnapshotToRoom(snapshot)
             Result.success("Pulled ${snapshot.exams.size} exam(s) & ${snapshot.sessions.size} session(s) from server")
         } catch (e: Exception) {

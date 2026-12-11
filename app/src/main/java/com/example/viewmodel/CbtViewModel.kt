@@ -179,6 +179,17 @@ class CbtViewModel(
                 repository.applyWsMonitorEvent(event)
             }
         }
+        viewModelScope.launch {
+            while (true) {
+                delay(6_000L)
+                val prefs = hostUiState.value.preferences
+                val wsConnected = _serverSyncState.value.wsStatus == WsConnectionStatus.CONNECTED
+                val inActiveExam = _studentRunnerState.value.isRunning
+                if (prefs.localServerEnabled && !wsConnected && !inActiveExam) {
+                    repository.pullServerDataToLocal()
+                }
+            }
+        }
     }
 
     fun selectMonitorExam(examId: Long) {

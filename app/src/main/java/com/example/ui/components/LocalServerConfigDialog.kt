@@ -60,10 +60,12 @@ fun LocalServerConfigDialog(
     var enabled by remember { mutableStateOf(initialEnabled) }
     var serverUrl by remember { mutableStateOf(initialUrl) }
 
+    val isHttpsCloud = serverUrl.trim().startsWith("https://", ignoreCase = true)
+
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
-        title = { Text("Local LAN Server Connection") },
+        title = { Text("Server Backend (LAN / Netlify)") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -76,11 +78,11 @@ fun LocalServerConfigDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Use Local Server Backend",
+                            text = "Use Remote Server Backend",
                             style = MaterialTheme.typography.titleSmall
                         )
                         Text(
-                            text = "Sync exams, answers, and live WebSocket proctoring over LAN",
+                            text = "Sync exams, answers, and live monitoring via LAN Node.js or Netlify HTTPS",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -92,39 +94,50 @@ fun LocalServerConfigDialog(
                     )
                 }
 
+                val statusLabel = when {
+                    syncState.wsStatus == WsConnectionStatus.CONNECTED -> "WebSocket: Live WS"
+                    enabled && isHttpsCloud -> "HTTPS Cloud Sync (Auto-Polling)"
+                    else -> "WebSocket: ${syncState.wsStatus.label}"
+                }
+                val isPositiveStatus = syncState.wsStatus == WsConnectionStatus.CONNECTED || (enabled && isHttpsCloud)
+
                 StatusPill(
-                    label = "WebSocket: ${syncState.wsStatus.label}",
-                    containerColor = when (syncState.wsStatus) {
-                        WsConnectionStatus.CONNECTED -> Color(0xFFD0F5EE)
-                        WsConnectionStatus.CONNECTING -> Color(0xFFFEF3C7)
-                        WsConnectionStatus.ERROR -> MaterialTheme.colorScheme.errorContainer
-                        WsConnectionStatus.DISCONNECTED -> MaterialTheme.colorScheme.surfaceVariant
+                    label = statusLabel,
+                    containerColor = when {
+                        isPositiveStatus -> Color(0xFFD0F5EE)
+                        syncState.wsStatus == WsConnectionStatus.CONNECTING -> Color(0xFFFEF3C7)
+                        syncState.wsStatus == WsConnectionStatus.ERROR -> MaterialTheme.colorScheme.errorContainer
+                        else -> MaterialTheme.colorScheme.surfaceVariant
                     },
-                    contentColor = when (syncState.wsStatus) {
-                        WsConnectionStatus.CONNECTED -> Color(0xFF004D40)
-                        WsConnectionStatus.CONNECTING -> Color(0xFF78350F)
-                        WsConnectionStatus.ERROR -> MaterialTheme.colorScheme.onErrorContainer
-                        WsConnectionStatus.DISCONNECTED -> MaterialTheme.colorScheme.onSurfaceVariant
+                    contentColor = when {
+                        isPositiveStatus -> Color(0xFF004D40)
+                        syncState.wsStatus == WsConnectionStatus.CONNECTING -> Color(0xFF78350F)
+                        syncState.wsStatus == WsConnectionStatus.ERROR -> MaterialTheme.colorScheme.onErrorContainer
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                 )
 
                 OutlinedTextField(
                     value = serverUrl,
                     onValueChange = { serverUrl = it },
-                    label = { Text("Local Server Base URL") },
-                    placeholder = { Text("http://192.168.1.50:3000") },
+                    label = { Text("Server Base URL (LAN or Netlify)") },
+                    placeholder = { Text("https://your-site.netlify.app") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("local_server_url_input")
                 )
 
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AssistChip(
-                        onClick = { serverUrl = "http://10.0.2.2:3000" },
-                        label = { Text("Emulator 10.0.2.2", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelSmall) }
+                        onClick = { serverUrl = "https://exampulse-cbt.netlify.app" },
+                        label = { Text("Netlify HTTPS", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelSmall) }
                     )
                     AssistChip(
-                        onClick = { serverUrl = "http://192.168.1.50:3000" },
-                        label = { Text("LAN 192.168.1.50", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelSmall) }
+                        onClick = { serverUrl = "http://192.168.10.163:3000" },
+                        label = { Text("LAN :3000", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelSmall) }
+                    )
+                    AssistChip(
+                        onClick = { serverUrl = "http://10.0.2.2:3000" },
+                        label = { Text("Emulator 10.0.2.2", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelSmall) }
                     )
                 }
 

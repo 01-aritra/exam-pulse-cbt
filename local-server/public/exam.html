@@ -271,7 +271,8 @@
       remainingSec: 0,
       elapsedSec: 0,
       timerHandle: null,
-      ws: null
+      ws: null,
+      wsEverOpened: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -306,14 +307,23 @@
         const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
         state.ws = new WebSocket(`${proto}//${window.location.host}/ws?role=STUDENT`);
         state.ws.onopen = () => {
+          state.wsEverOpened = true;
           $("connectionPill").textContent = "Live Connected";
           $("connectionPill").className = "pill pill-teal";
         };
         state.ws.onclose = () => {
-          $("connectionPill").textContent = "Reconnecting";
-          $("connectionPill").className = "pill pill-amber";
+          if (state.wsEverOpened) {
+            $("connectionPill").textContent = "Reconnecting";
+            $("connectionPill").className = "pill pill-amber";
+          } else {
+            $("connectionPill").textContent = "HTTPS Cloud Sync";
+            $("connectionPill").className = "pill pill-teal";
+          }
         };
-      } catch (_) {}
+      } catch (_) {
+        $("connectionPill").textContent = "HTTPS Cloud Sync";
+        $("connectionPill").className = "pill pill-teal";
+      }
     }
 
     async function api(url, method = "GET", body = null) {

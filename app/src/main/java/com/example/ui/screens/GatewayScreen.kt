@@ -226,17 +226,23 @@ fun GatewayScreen(
                             Column {
                                 Text(
                                     text = if (hostState.preferences.localServerEnabled) {
-                                        "Local Server: ${hostState.preferences.localServerUrl}"
+                                        "Server: ${hostState.preferences.localServerUrl}"
                                     } else {
-                                        "On-Device Mode (Local Server Off)"
+                                        "On-Device Mode (Remote Server Off)"
                                     },
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
                                     text = if (hostState.preferences.localServerEnabled) {
-                                        "WebSocket: ${serverSyncState.wsStatus.label}"
+                                        if (hostState.preferences.localServerUrl.startsWith("https://", ignoreCase = true) &&
+                                            serverSyncState.wsStatus != WsConnectionStatus.CONNECTED
+                                        ) {
+                                            "Sync: HTTPS Cloud Auto-Sync"
+                                        } else {
+                                            "WebSocket: ${serverSyncState.wsStatus.label}"
+                                        }
                                     } else {
-                                        "Tap to connect to a LAN Node.js / Postgres server"
+                                        "Tap to connect a Netlify HTTPS site or LAN server"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
