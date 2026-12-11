@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">ExamPulse</string>
+    <string name="tagline_cbt">Centralized Computer-Based Examination Platform</string>
+    <string name="local_mode_notice">Local Storage Mode: Cloud sync and cross-device live proctoring require enabling Firebase.</string>
+    <string name="host_portal_title">Host Control Center</string>
+    <string name="host_portal_subtitle">Create exams, manage question banks, allocate students, and monitor sessions.</string>
+    <string name="student_portal_title">Student Exam Portal</string>
+    <string name="student_portal_subtitle">Join via access code or shared link, answer timed questions, and view results.</string>
+    <string name="nav_dashboard">Monitor</string>
+    <string name="nav_exams">Exams</string>
+    <string name="nav_bank">Bank</string>
+    <string name="nav_students">Students</string>
+    <string name="nav_reports">Reports</string>
+    <string name="action_back">Back</string>
+    <string name="action_submit_exam">Submit Exam</string>
+    <string name="action_mark_review">Mark for Review</string>
+    <string name="action_marked_review">Marked</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_next">Next</string>
+    <string name="cd_hero_illustration">ExamPulse CBT Platform Illustration</string>
+    <string name="cd_empty_illustration">No examinations scheduled</string>
+</resources>

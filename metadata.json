@@ -1,0 +1,6 @@
+{
+  "name": "ExamPulse",
+  "description": "Centralized CBT management platform for hosts to schedule, monitor, and evaluate exams, and for students to take timed assessments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
